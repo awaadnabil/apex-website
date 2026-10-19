@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { SiteFooter } from "@/components/site-footer"
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/terms' },
   title: "Terms of Use — APEX",
   description: "APEX Terms of Use",
   alternates: { canonical: "https://getapexmena.com/terms", languages: { en: "https://getapexmena.com/terms", ar: "https://getapexmena.com/ar/terms" } },
