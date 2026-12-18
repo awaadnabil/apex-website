@@ -5,6 +5,7 @@ import { SupportTopNav } from '@/components/support/support-topnav'
 import { SiteFooter } from '@/components/site-footer'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/privacy' },
   title: 'Privacy · APEX',
   description: 'How APEX collects, uses, and protects your information.',
 }
