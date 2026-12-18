@@ -49,7 +49,7 @@ export const TRIBES: Tribe[] = [
     metaTitle: 'Supercar Drives & Exotic Car Club in Dubai and the UAE',
     metaDescription:
       'Join supercar and exotic car drives in Dubai, Abu Dhabi and across the GCC. APEX organises convoys, mountain runs and night meets for serious owners — by invitation.',
-    card: 'Hypercars and exotics on the world’s fastest open roads.',
+    card: 'Hypercars and exotics on the GCC’s best driving roads.',
     img: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/apex-supercars-h7OydBomTgS4J9Cz59dYOKCUL8My8z.jpg',
     alt: 'A Bugatti Chiron leading supercars down Sheikh Zayed Road at sunset',
     intro:
