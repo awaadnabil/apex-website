@@ -6,8 +6,8 @@ import { ApexButton } from '@/components/apex-button'
 
 const APP_STORE_URL = 'https://apps.apple.com/app/apex-mena/id6773114294'
 
-// The Android APK: the 2.7.0 GitHub release (owner, 2026-11-21). Fixed here so no env value can redirect it.
-const APK_URL = 'https://github.com/awaadnabil/apex-website/releases/download/android-2.7.0/application-b916fe8d-b884-443e-801b-4c04b8763d7a.apk'
+// The Android APK: /android redirects to the current release (next.config.mjs). Fixed here so no env value can redirect it.
+const APK_URL = '/android'
 
 const ANDROID_STEPS = [
   {
