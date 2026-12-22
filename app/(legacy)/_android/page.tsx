@@ -9,7 +9,7 @@ import { ApexButton } from '@/components/apex-button'
  * they expire — Supabase Storage or any static host is the durable choice.
  */
 const APK_URL =
-  process.env.NEXT_PUBLIC_APK_URL ?? 'https://getapexmena.com/apex.apk'
+  '/android'
 
 const STEPS = [
   {

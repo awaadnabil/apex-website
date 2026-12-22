@@ -12,7 +12,7 @@ export const SITE = {
     'APEX is the invite-only motor community for the GCC. Supercar drives, superbike rides, karting and offroad meets across the UAE and Oman — RSVP, live ride tracking and SOS in one app for iPhone and Android.',
   appStoreId: '6773114294',
   appStoreUrl: 'https://apps.apple.com/app/apex-mena/id6773114294',
-  apkUrl: 'https://github.com/awaadnabil/apex-releases/releases/latest/download/apex.apk',
+  apkUrl: 'https://getapexmena.com/android',
   heroImage:
     'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/apex-supercars-h7OydBomTgS4J9Cz59dYOKCUL8My8z.jpg',
   instagram: '', // add the APEX Instagram URL here — it feeds Organization.sameAs
