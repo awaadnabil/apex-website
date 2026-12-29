@@ -137,7 +137,8 @@ async function make(d) {
   }
 }
 
-const d = read();
+// getapexmena.com/lap#sample: a made-up rider, for trying the page on a phone.
+const d = location.hash === '#sample' ? await fetch('/lap/sample.json').then((r) => r.json()).catch(() => null) : read();
 if (d?.l === 'ar' || (!d && navigator.language?.startsWith('ar'))) { w = WORDS.ar; document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
 $('share').textContent = w.share; $('save').textContent = w.save; $('again').textContent = w.again;
 if (d) { document.documentElement.style.setProperty('--pop', LOOKS[d.c].pop); $('again').onclick = () => make(d); void make(d); }
