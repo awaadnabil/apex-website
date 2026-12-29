@@ -10,6 +10,10 @@ const nextConfig = {
     // Three root layouts ((legacy), (site), (ar)) need one 404 for unmatched URLs.
     globalNotFound: true,
   },
+  async rewrites() {
+    // LAP film maker: a plain static page (public/lap). The rider's data stays in the #hash and never reaches the server.
+    return [{ source: '/lap', destination: '/lap/index.html' }]
+  },
   async redirects() {
     return [
       { source: '/partner', destination: '/#partner', permanent: true },

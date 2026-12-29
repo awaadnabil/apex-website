@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#050606">
+<title>LAP 26 film · APEX</title>
+<link rel="icon" href="/icon.svg">
+<style>
+@font-face{font-family:Anton;src:url(/lap/fonts/anton.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;src:url(/lap/fonts/inter-600.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:700;src:url(/lap/fonts/inter-700.woff2) format('woff2')}
+@font-face{font-family:Tight;font-weight:800;src:url(/lap/fonts/tight-800.woff2) format('woff2')}
+@font-face{font-family:Plex;font-weight:600;src:url(/lap/fonts/plex-600.woff2) format('woff2')}
+@font-face{font-family:Plex;font-weight:700;src:url(/lap/fonts/plex-700.woff2) format('woff2')}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#050606;color:#F2F4F5;font-family:Inter,Plex,system-ui,sans-serif;overflow:hidden}
+[lang=ar] body{font-family:Plex,Inter,system-ui,sans-serif}
+main{height:100dvh;display:flex;flex-direction:column;align-items:center;gap:16px;padding:calc(14px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom))}
+.stage{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:center}
+.stage>*{max-width:100%;max-height:100%;aspect-ratio:9/16;border-radius:20px;background:#0B0C0C}
+h1{font-size:20px;line-height:1.35;font-weight:700;text-align:center}
+p{font-size:15px;line-height:1.5;font-weight:600;color:#B9BFC2;text-align:center;max-width:36ch}
+.foot{width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.track{width:100%;height:6px;border-radius:3px;background:#23282A;overflow:hidden}
+.fill{height:100%;width:100%;border-radius:3px;background:var(--pop,#00C8C8);transform-origin:left;transform:scaleX(0)}
+[dir=rtl] .fill{transform-origin:right}
+button,a.btn{appearance:none;border:0;width:100%;min-height:54px;border-radius:27px;font:700 17px/1.2 inherit;font-family:inherit;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+button:active,a.btn:active{transform:scale(.98)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.go{background:var(--pop,#00C8C8);color:#0A0A0A}
+.more{background:#1B1F21;color:#F2F4F5}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="stage"><canvas id="film" width="1080" height="1920" aria-hidden="true"></canvas><video id="done" playsinline controls loop hidden></video></div>
+  <div class="foot">
+    <h1 id="title" role="status"></h1>
+    <div class="track" id="track" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="fill" id="fill"></div></div>
+    <p id="note"></p>
+    <button class="go" id="share" hidden></button>
+    <a class="btn more" id="save" hidden></a>
+    <button class="more" id="again" hidden></button>
+  </div>
+</main>
+<script type="module">
+import { makeFilm, plan, FPS, LOOKS } from '/lap/film.js';
+const $ = (id) => document.getElementById(id);
+const WORDS = {
+  en: { making: 'Making your film', stay: 'Keep this page open. It is made on your phone, so nothing about your rides is uploaded.', ready: 'Your film is ready', readyNote: 'Send it to Instagram or WhatsApp, or save it to your photos.', share: 'Share or save', save: 'Download', old: 'This phone can’t make the video', oldNote: 'It needs a newer browser. Update your phone, or share your pages as images from the app.', broke: 'The film stopped', brokeNote: 'Keep the page open while it is being made, then try again.', again: 'Try again', none: 'Open this from the app', noneNote: 'In APEX, go to Profile, open LAP 26 and tap Share the film.' },
+  ar: { making: 'نجهّز فيلمك', stay: 'خلّ الصفحة مفتوحة. الفيلم ينعمل على جوالك، وما ينرفع شي من رحلاتك.', ready: 'فيلمك جاهز', readyNote: 'أرسله لإنستغرام أو واتساب، أو احفظه في صورك.', share: 'شارك أو احفظ', save: 'تنزيل', old: 'هذا الجوال ما يقدر يجهّز الفيديو', oldNote: 'يحتاج متصفح أحدث. حدّث جوالك، أو شارك صفحاتك كصور من التطبيق.', broke: 'توقّف الفيلم', brokeNote: 'خلّ الصفحة مفتوحة لين يخلص، وجرّب مرة ثانية.', again: 'جرّب مرة ثانية', none: 'افتحها من التطبيق', noneNote: 'في APEX، روح ملفك، افتح LAP 26 واضغط شارك الفيلم.' },
+};
+let w = WORDS.en;
+const say = (title, note, bar) => { $('title').textContent = title; $('note').textContent = note; $('track').hidden = !bar; };
+
+function read() {
+  try {
+    const raw = atob(location.hash.slice(1).replace(/-/g, '+').replace(/_/g, '/'));
+    const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, (c) => c.charCodeAt(0))));
+    return d.v === 1 && LOOKS[d.c] && Array.isArray(d.p) && d.p.length > 1 ? d : null;
+  } catch { return null; }
+}
+
+async function sound(mux, d) {
+  const input = new mux.Input({ source: new mux.BufferSource(await (await fetch('/lap/film.m4a')).arrayBuffer()), formats: [mux.MP4] });
+  const track = await input.getPrimaryAudioTrack();
+  const packets = [];
+  for await (const p of new mux.EncodedPacketSink(track).packets()) if (p.timestamp >= 0) packets.push(p);
+  const out = [];
+  let at = 0;
+  // Pages a rider doesn't have are cut from the music too, on the bar line.
+  for (const s of plan(d).scenes) for (const p of packets) if (p.timestamp >= s.music - 0.001 && p.timestamp < s.music + s.dur - 0.012) { out.push(p.clone({ timestamp: at })); at += p.duration; }
+  return { config: await track.getDecoderConfig(), packets: out };
+}
+
+async function make(d) {
+  $('share').hidden = $('save').hidden = $('again').hidden = true;
+  $('done').hidden = true;
+  $('film').hidden = false;
+  say(w.making, w.stay, true);
+  const mux = await import('/lap/mux.js');
+  const test = new URLSearchParams(location.search).get('codec'); // for checks on browsers without H.264
+  const codec = test || 'avc';
+  const video = { codec, bitrate: 9_000_000, keyFrameInterval: 2, latencyMode: 'quality' };
+  if (typeof VideoEncoder === 'undefined' || !(await mux.canEncodeVideo(codec, { width: 1080, height: 1920, bitrate: video.bitrate }))) { say(w.old, w.oldNote, false); return; }
+  let lock = null;
+  try { lock = await navigator.wakeLock?.request('screen'); } catch { /* fine without */ }
+  try {
+    const film = await makeFilm($('film'), d);
+    const { config, packets } = await sound(mux, d);
+    const target = new mux.BufferTarget();
+    const output = new mux.Output({ format: new mux.Mp4OutputFormat({ fastStart: 'in-memory' }), target });
+    const pictures = new mux.CanvasSource($('film'), video);
+    const music = new mux.EncodedAudioPacketSource('aac');
+    output.addVideoTrack(pictures, { frameRate: FPS });
+    output.addAudioTrack(music);
+    await output.start();
+    const frames = Math.round(film.seconds * FPS);
+    let a = 0;
+    for (let n = 0; n < frames; n++) {
+      const t = n / FPS;
+      film.draw(n ? t : 2.6); // chats show the very first frame: make it the finished cover
+      await pictures.add(t, 1 / FPS);
+      while (a < packets.length && packets[a].timestamp <= t) { await music.add(packets[a], a ? undefined : { decoderConfig: config }); a++; }
+      if (n % 6 === 0) {
+        const pct = Math.round((100 * n) / frames);
+        $('fill').style.transform = `scaleX(${n / frames})`;
+        $('track').setAttribute('aria-valuenow', pct);
+        await new Promise((r) => setTimeout(r)); // let the phone breathe and show the frame
+      }
+    }
+    while (a < packets.length && packets[a].timestamp < film.seconds) { await music.add(packets[a]); a++; }
+    await output.finalize();
+    const file = new File([target.buffer], `APEX-LAP-${d.y}.mp4`, { type: 'video/mp4' });
+    const url = URL.createObjectURL(file);
+    window.__film = { size: file.size, url, seconds: film.seconds };
+    $('done').src = url;
+    $('done').hidden = false;
+    $('film').hidden = true;
+    say(w.ready, w.readyNote, false);
+    const can = !!navigator.canShare?.({ files: [file] });
+    $('share').hidden = !can;
+    $('share').onclick = async () => { try { $('done').pause(); await navigator.share({ files: [file] }); } catch { /* closed */ } };
+    $('save').hidden = can;
+    $('save').href = url;
+    $('save').download = file.name;
+  } catch (e) {
+    console.error(e);
+    say(w.broke, w.brokeNote, false);
+    $('again').hidden = false;
+  } finally {
+    lock?.release?.().catch(() => undefined);
+  }
+}
+
+// getapexmena.com/lap#sample: a made-up rider, for trying the page on a phone.
+const d = location.hash === '#sample' ? await fetch('/lap/sample.json').then((r) => r.json()).catch(() => null) : read();
+if (d?.l === 'ar' || (!d && navigator.language?.startsWith('ar'))) { w = WORDS.ar; document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
+$('share').textContent = w.share; $('save').textContent = w.save; $('again').textContent = w.again;
+if (d) { document.documentElement.style.setProperty('--pop', LOOKS[d.c].pop); $('again').onclick = () => make(d); void make(d); }
+else { $('film').hidden = true; say(w.none, w.noneNote, false); }
+</script>
+</body>
+</html>
