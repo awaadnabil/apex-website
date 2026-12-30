@@ -12,7 +12,11 @@ const nextConfig = {
   },
   async rewrites() {
     // LAP film maker: a plain static page (public/lap). The rider's data stays in the #hash and never reaches the server.
-    return [{ source: '/lap', destination: '/lap/index.html' }]
+    return [
+      { source: '/lap', destination: '/lap/index.html' },
+      // Rides from the rider's own Google Timeline file, read on the phone. Private test: not linked from anywhere.
+      { source: '/lap/google', destination: '/lap/google.html' },
+    ]
   },
   async redirects() {
     return [
