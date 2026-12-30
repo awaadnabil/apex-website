@@ -454,6 +454,27 @@ export async function makeFilm(canvas, d) {
     },
   };
 
+  function invite(site, t) {
+    const v = arrive(t, 2 * BEAT, 0.5), y = H - 40 * U;
+    g.save();
+    g.globalAlpha *= v;
+    g.translate(0, (1 - v) * 24 * U);
+    g.fillStyle = c.pop;
+    g.beginPath();
+    g.roundRect(26 * U, y - 25 * U, W - 52 * U, 50 * U, 25 * U);
+    g.fill();
+    g.fillStyle = '#0A0A0A';
+    g.textBaseline = 'middle';
+    g.textAlign = 'center';
+    g.direction = ar ? 'rtl' : 'ltr';
+    g.font = `700 ${12 * U}px ${ar ? 'Plex' : 'Inter'}`;
+    g.fillText(ar ? 'سوّ فيلمك مجاناً' : 'Make yours free', W / 2, y - 10 * U);
+    g.direction = 'ltr';
+    g.font = `800 ${17 * U}px Tight`;
+    g.fillText(site, W / 2, y + 9 * U);
+    g.restore();
+  }
+
   // ── the pass ──
   const PW = 308 * U, PH = 488 * U, IN = 9 * U;
   const pass = document.createElement('canvas');
@@ -599,7 +620,9 @@ export async function makeFilm(canvas, d) {
     g.globalAlpha = leave;
     PAGES[page](t);
     g.globalAlpha = 1;
-    // signature
+    // Every film asks the next rider to make one: getapexmena.com/2026.
+    const site = `getapexmena.com/20${d.y}`;
+    if (page === 'poster') { invite(site, t); } else {
     g.fillStyle = c.ink;
     g.direction = 'ltr';
     g.textBaseline = 'middle';
@@ -609,7 +632,8 @@ export async function makeFilm(canvas, d) {
     for (const ch of 'APEX') { g.fillText(ch, x, H - 58 * U); x += g.measureText(ch).width + 5 * U; }
     g.font = `700 ${11 * U}px Inter`;
     g.textAlign = 'right';
-    g.fillText('getapexmena.com', W - EDGE, H - 58 * U);
+    g.fillText(site, W - EDGE, H - 58 * U);
+    }
     if (i > 0 && t < 0.42) { g.globalAlpha = (1 - arrive(t, 0, 0.42)) * 0.9; g.fillStyle = c.ink; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
     // No fade in: the first frame is the picture chats and stories show.
     if (stays && dur - t < 0.5) { g.globalAlpha = cl(1 - (dur - t) / 0.5); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }

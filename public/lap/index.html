@@ -32,6 +32,7 @@ button:active,a.btn:active{transform:scale(.98)}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 .go{background:var(--pop,#00C8C8);color:#0A0A0A}
 .more{background:#1B1F21;color:#F2F4F5}
+#join{width:100%;display:grid;gap:10px;justify-items:center}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -44,6 +45,8 @@ button:active,a.btn:active{transform:scale(.98)}
     <p id="note"></p>
     <button class="go" id="share" hidden></button>
     <a class="btn more" id="save" hidden></a>
+    <button class="more" id="copy" hidden></button>
+    <div id="join" hidden><p id="joinNote"></p><a class="btn more" id="get"></a></div>
     <button class="more" id="again" hidden></button>
   </div>
 </main>
@@ -51,10 +54,13 @@ button:active,a.btn:active{transform:scale(.98)}
 import { makeFilm, plan, FPS, LOOKS } from '/lap/film.js';
 const $ = (id) => document.getElementById(id);
 const WORDS = {
-  en: { making: 'Making your film', stay: 'Keep this page open. It is made on your phone, so nothing about your rides is uploaded.', ready: 'Your film is ready', readyNote: 'Send it to Instagram or WhatsApp, or save it to your photos.', share: 'Share or save', save: 'Download', old: 'This phone can’t make the video', oldNote: 'It needs a newer browser. Update your phone, or share your pages as images from the app.', broke: 'The film stopped', brokeNote: 'Keep the page open while it is being made, then try again.', again: 'Try again', none: 'Open this from the app', noneNote: 'In APEX, go to Profile, open LAP 26 and tap Share the film.' },
-  ar: { making: 'نجهّز فيلمك', stay: 'خلّ الصفحة مفتوحة. الفيلم ينعمل على جوالك، وما ينرفع شي من رحلاتك.', ready: 'فيلمك جاهز', readyNote: 'أرسله لإنستغرام أو واتساب، أو احفظه في صورك.', share: 'شارك أو احفظ', save: 'تنزيل', old: 'هذا الجوال ما يقدر يجهّز الفيديو', oldNote: 'يحتاج متصفح أحدث. حدّث جوالك، أو شارك صفحاتك كصور من التطبيق.', broke: 'توقّف الفيلم', brokeNote: 'خلّ الصفحة مفتوحة لين يخلص، وجرّب مرة ثانية.', again: 'جرّب مرة ثانية', none: 'افتحها من التطبيق', noneNote: 'في APEX، روح ملفك، افتح LAP 26 واضغط شارك الفيلم.' },
+  en: { making: 'Making your film', stay: 'Keep this page open. It is made on your phone, so nothing about your rides is uploaded.', ready: 'Your film is ready', readyNote: 'Send it to Instagram or WhatsApp, or save it to your photos.', share: 'Share or save', save: 'Download', old: 'This phone can’t make the video', oldNote: 'It needs a newer browser. Update your phone, or share your pages as images from the app.', broke: 'The film stopped', brokeNote: 'Keep the page open while it is being made, then try again.', again: 'Try again', copy: 'Copy a caption', copied: 'Copied', caption: 'My 2026 on the road. Make yours: getapexmena.com/2026 @getapexmena', join: 'Google guessed your 2026. APEX records your 2027.', get: 'Get APEX free', none: 'Open this from the app', noneNote: 'In APEX, go to Profile, open LAP 26 and tap Share the film.' },
+  ar: { making: 'نجهّز فيلمك', stay: 'خلّ الصفحة مفتوحة. الفيلم ينعمل على جوالك، وما ينرفع شي من رحلاتك.', ready: 'فيلمك جاهز', readyNote: 'أرسله لإنستغرام أو واتساب، أو احفظه في صورك.', share: 'شارك أو احفظ', save: 'تنزيل', old: 'هذا الجوال ما يقدر يجهّز الفيديو', oldNote: 'يحتاج متصفح أحدث. حدّث جوالك، أو شارك صفحاتك كصور من التطبيق.', broke: 'توقّف الفيلم', brokeNote: 'خلّ الصفحة مفتوحة لين يخلص، وجرّب مرة ثانية.', again: 'جرّب مرة ثانية', copy: 'انسخ كابشن', copied: 'تم النسخ', caption: 'سنتي 2026 على الطريق. سوّ فيلمك: getapexmena.com/2026 @getapexmena', join: 'Google خمّن سنتك 2026. APEX يسجّل لك 2027.', get: 'نزّل APEX مجاناً', none: 'افتحها من التطبيق', noneNote: 'في APEX، روح ملفك، افتح LAP 26 واضغط شارك الفيلم.' },
 };
 let w = WORDS.en;
+const google = new URLSearchParams(location.search).get('from') === 'google'; // others came from the app
+// Counts only that it happened, in a separate address: this page's own address holds the rider's roads.
+const count = (what) => { const f = document.createElement('iframe'); f.hidden = true; f.src = `/lap/count/${what}`; document.body.append(f); };
 const say = (title, note, bar) => { $('title').textContent = title; $('note').textContent = note; $('track').hidden = !bar; };
 
 function read() {
@@ -78,7 +84,7 @@ async function sound(mux, d) {
 }
 
 async function make(d) {
-  $('share').hidden = $('save').hidden = $('again').hidden = true;
+  $('share').hidden = $('save').hidden = $('again').hidden = $('copy').hidden = $('join').hidden = true;
   $('done').hidden = true;
   $('film').hidden = false;
   say(w.making, w.stay, true);
@@ -122,6 +128,9 @@ async function make(d) {
     $('done').hidden = false;
     $('film').hidden = true;
     say(w.ready, w.readyNote, false);
+    $('copy').hidden = !navigator.clipboard;
+    $('join').hidden = !google;
+    count(google ? 'google-film' : 'app-film');
     const can = !!navigator.canShare?.({ files: [file] });
     $('share').hidden = !can;
     $('share').onclick = async () => { try { $('done').pause(); await navigator.share({ files: [file] }); } catch { /* closed */ } };
@@ -140,6 +149,10 @@ async function make(d) {
 // getapexmena.com/lap#sample: a made-up rider, for trying the page on a phone.
 const d = location.hash === '#sample' ? await fetch('/lap/sample.json').then((r) => r.json()).catch(() => null) : read();
 if (d?.l === 'ar' || (!d && navigator.language?.startsWith('ar'))) { w = WORDS.ar; document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
+$('copy').textContent = w.copy; $('joinNote').textContent = w.join; $('get').textContent = w.get;
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(w.caption); $('copy').textContent = w.copied; } catch { /* not allowed */ } };
+$('get').href = /Android/i.test(navigator.userAgent) ? '/download' : 'https://apps.apple.com/app/apex-mena/id6773114294';
+$('get').onclick = () => count('install');
 $('share').textContent = w.share; $('save').textContent = w.save; $('again').textContent = w.again;
 if (d) { document.documentElement.style.setProperty('--pop', LOOKS[d.c].pop); $('again').onclick = () => make(d); void make(d); }
 else { $('film').hidden = true; say(w.none, w.noneNote, false); }
