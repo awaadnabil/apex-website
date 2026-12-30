@@ -7,6 +7,12 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#050606">
 <title>Your 2026 · APEX</title>
+<meta name="description" content="Google Maps may remember your rides. Turn them into a film, free.">
+<meta property="og:title" content="Your 2026 on the road, as a film">
+<meta property="og:description" content="Google Maps may remember your rides. Turn them into a film, free.">
+<meta property="og:image" content="https://getapexmena.com/lap/og-2026.jpg">
+<meta property="og:url" content="https://getapexmena.com/2026">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg">
 <style>
 @font-face{font-family:Anton;src:url(/lap/fonts/anton.woff2) format('woff2')}
@@ -51,7 +57,7 @@ label.t strong{font:400 24px/1 Anton,sans-serif;white-space:nowrap}
 </head>
 <body>
 <main>
-  <section id="a"><h1 id="h"></h1><p class="lead" id="lead"></p><ol id="steps"></ol><a class="more" id="maps" href="comgooglemaps://" hidden></a><p id="err" role="alert"></p><p class="small" id="waze"></p><p class="small" id="priv"></p></section>
+  <section id="a"><h1 id="h"></h1><p class="lead" id="lead"></p><ol id="steps"></ol><a class="more" id="maps" href="comgooglemaps://" hidden></a><p id="err" role="alert"></p><p class="small" id="waze"></p><p class="small" id="priv"></p><p class="small"><span id="no"></span> <a id="get" href="/download" style="color:var(--pop);display:inline-block;padding:10px 0"></a></p></section>
   <section id="b" hidden><h1 id="h2"></h1><p class="lead" id="lead2"></p><label class="name"><span id="nl"></span><input id="name" maxlength="16" autocomplete="given-name"></label><div class="chips" id="chips"></div><div id="list"></div><p class="small" id="fair"></p></section>
 </main>
 <div class="bar"><button class="go" id="go"></button></div>
@@ -67,7 +73,7 @@ const W = ar ? {
   h: 'سنتك.<br><b>ملف واحد.</b>', lead: 'ما سجّلت جولاتك في APEX؟ يمكن Google Maps يتذكّرها. نحوّلها لفيلم.',
   ios: ['في Google Maps، اضغط صورتك ثم الإعدادات.', 'افتح الموقع والخصوصية (أو المحتوى الشخصي)، ثم تصدير بيانات المخطط الزمني.', 'احفظه في الملفات، وارجع هنا.'],
   and: ['افتح إعدادات الجوال، ثم الموقع، ثم خدمات الموقع.', 'اضغط المخطط الزمني، ثم تصدير بيانات المخطط الزمني.', 'احفظه، وارجع هنا.'],
-  maps: 'افتح Google Maps', waze: 'تستخدم Waze؟ جولاتك في نفس الملف إذا كان المخطط الزمني في Google شغّال على جوالك.', priv: 'الملف ينقرأ على جوالك، وما ينرفع لأي مكان.',
+  maps: 'افتح Google Maps', waze: 'تستخدم Waze؟ جولاتك في نفس الملف إذا كان المخطط الزمني في Google شغّال على جوالك.', priv: 'الملف ينقرأ على جوالك، وما ينرفع لأي مكان.', no: 'ما عندك المخطط الزمني؟', get: 'سجّل 2027 في APEX',
   pick: 'اختر ملف المخطط الزمني', reading: 'نقرأ سنتك…', bad: 'هذا مو ملف المخطط الزمني. اسمه Timeline.json أو location-history.json.', none: 'ما لقينا مشاوير أطول من 10 كم في 2026 في هذا الملف. لازم يكون المخطط الزمني شغّال وقت الجولة.',
   h2: 'أي منها<br><b>جولات؟</b>', lead2: (n) => `لقينا ${n} مشوار أطول من 10 كم. Google ما يفرّق دايماً بين الدراجة والسيارة، فاختر جولاتك.`, nl: 'اسمك في الفيلم', chips: { bike: 'اللي عرفها Google كدراجة', fs: 'الجمعة والسبت', far: '50 كم وأكثر', all: 'الكل', zero: 'ولا واحد' },
   make: (n, km) => n ? `سوّ فيلمي · ${n} · ${km} كم` : 'اختر جولاتك', fair: 'المسافات من Google وتقريبية. الجولات المستوردة ما تعطي XP. نقص أول وآخر نص كيلو من كل مسار عشان ما يبيّن بيتك.', cover: 'سنتك 2026، من Google Timeline.', km: 'كم', me: 'أنا',
@@ -75,16 +81,20 @@ const W = ar ? {
   h: 'Your year.<br><b>One file.</b>', lead: 'Didn’t record your rides in APEX? Google Maps may remember them. We turn them into a film.',
   ios: ['In Google Maps, tap your picture, then Settings.', 'Open Location & privacy (or Personal content), then Export Timeline data.', 'Save it to Files, then come back here.'],
   and: ['Open your phone’s Settings, then Location, then Location services.', 'Tap Timeline, then Export Timeline data.', 'Save it, then come back here.'],
-  maps: 'Open Google Maps', waze: 'Ride with Waze? Those rides are in the same file, as long as Google Timeline was on.', priv: 'The file is read on your phone. It is never uploaded.',
+  maps: 'Open Google Maps', waze: 'Ride with Waze? Those rides are in the same file, as long as Google Timeline was on.', priv: 'The file is read on your phone. It is never uploaded.', no: 'No Timeline on your phone?', get: 'Record your 2027 in APEX',
   pick: 'Choose my Timeline file', reading: 'Reading your year…', bad: 'That isn’t a Timeline file. Look for Timeline.json or location-history.json.', none: 'There are no trips over 10 km in 2026 in this file. Timeline has to be on while you ride.',
   h2: 'Which were<br><b>rides?</b>', lead2: (n) => `We found ${n} trip${n === 1 ? '' : 's'} over 10 km. Google can’t always tell a bike from a car, so tick your rides.`, nl: 'Your name in the film', chips: { bike: 'Google says motorcycle', fs: 'Fridays and Saturdays', far: '50 km and over', all: 'All', zero: 'None' },
   make: (n, km) => n ? `Make my film · ${n} ride${n === 1 ? '' : 's'} · ${km} km` : 'Tick your rides', fair: 'Distances come from Google and are approximate. Imported rides earn no XP. We cut the first and last 500 m of every road so your home doesn’t show.', cover: 'Your 2026, from Google Timeline.', km: 'km', me: 'Me',
 };
 if (ar) { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
 setLanguage(ar ? 'ar' : 'en');
-$('h').innerHTML = W.h; $('lead').textContent = W.lead; $('waze').textContent = W.waze; $('priv').textContent = W.priv; $('go').textContent = W.pick; $('maps').textContent = W.maps; $('maps').hidden = !ios;
+$('h').innerHTML = W.h; $('lead').textContent = W.lead; $('waze').textContent = W.waze; $('priv').textContent = W.priv; $('no').textContent = W.no; $('get').textContent = W.get; $('go').textContent = W.pick; $('maps').textContent = W.maps; $('maps').hidden = !ios;
 $('steps').append(...(android ? W.and : W.ios).map((s) => Object.assign(document.createElement('li'), { textContent: s })));
 
+// Counts only that a step happened: no rides, names or places.
+const tally = (what) => { const f = document.createElement('iframe'); f.hidden = true; f.src = `/lap/count/${what}`; document.body.append(f); };
+tally('google-open');
+$('get').onclick = () => tally('install');
 let trips = null;
 const on = new Set();
 const loc = ar ? 'ar-AE-u-nu-latn' : 'en-GB';
@@ -132,7 +142,7 @@ function show() {
 $('go').onclick = () => {
   if (!trips) return $('file').click();
   const hash = filmHash(trips.filter((t) => on.has(t.id)), YEAR, 'coast', $('name').value.trim() || W.me, W.cover);
-  if (hash) location.href = `/lap#${hash}`;
+  if (hash) location.href = `/lap?from=google#${hash}`;
 };
 $('file').onchange = async () => {
   const f = $('file').files[0];
@@ -144,7 +154,7 @@ $('file').onchange = async () => {
   try { found = readTimeline(JSON.parse(await f.text()), YEAR); } catch { /* not JSON */ }
   $('go').disabled = false; $('go').textContent = W.pick;
   if (!found?.length) { $('err').textContent = found ? W.none : W.bad; $('err').scrollIntoView({ block: 'center' }); return; }
-  trips = found; show();
+  trips = found; show(); tally('google-file');
 };
 </script>
 </body>
